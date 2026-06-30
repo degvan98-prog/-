@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Свадебное приглашение</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #0b0e0e;
+            font-family: 'Montserrat', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .background-glow {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at center, rgba(32, 92, 57, 0.4) 0%, rgba(11, 14, 14, 0) 70%),
+                radial-gradient(circle at center, rgba(16, 44, 28, 0.6) 0%, #0b0e0e 80%);
+            z-index: 1;
+            animation: ambientPulse 8s ease-in-out infinite alternate;
+        }
+
+        .match-modal {
+            position: relative;
+            z-index: 2;
+            width: 650px;
+            height: 300px;
+            background: linear-gradient(135deg, #1b1e1f 0%, #111414 100%);
+            border: 2px solid #3c7757;
+            box-shadow: 
+                0 0 30px rgba(52, 163, 98, 0.3),
+                inset 0 0 15px rgba(0, 0, 0, 0.6);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 30px;
+            overflow: hidden;
+        }
+
+        .match-modal::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(45deg, rgba(0,0,0,0.15) 25%, transparent 25%, transparent 50%, rgba(0,0,0,0.15) 50%, rgba(0,0,0,0.15) 75%, transparent 75%, transparent);
+            background-size: 4px 4px;
+            opacity: 0.3;
+            pointer-events: none;
+        }
+
+        .status-title {
+            color: #9aa8a1;
+            font-size: 15px;
+            letter-spacing: 2px;
+            font-weight: 400;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.8);
+            text-align: center;
+        }
+
+        .mode-title {
+            color: #ffffff;
+            font-size: 20px;
+            letter-spacing: 2px;
+            font-weight: 700;
+            margin-bottom: 35px;
+            text-transform: uppercase;
+            text-shadow: 0 2px 8px rgba(0,0,0,0.9);
+            text-align: center;
+            line-height: 1.4;
+            max-width: 90%;
+        }
+
+        .accept-button {
+            position: relative;
+            width: 340px;
+            height: 54px;
+            background: linear-gradient(to bottom, #32674c 0%, #1d3f2e 100%);
+            border: 1px solid #4a946b;
+            border-top: 1px solid #62be8a;
+            color: #ffffff;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: 4px;
+            cursor: pointer;
+            box-shadow: 
+                0 5px 15px rgba(0,0,0,0.5),
+                inset 0 1px 0 rgba(255,255,255,0.2);
+            transition: all 0.2s ease;
+            outline: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-shadow: 0 2px 3px rgba(0,0,0,0.6);
+        }
+
+        .accept-button:hover {
+            background: linear-gradient(to bottom, #3c7d5c 0%, #224a36 100%);
+            border-color: #5cb885;
+            box-shadow: 
+                0 0 20px rgba(74, 148, 107, 0.6),
+                inset 0 1px 0 rgba(255,255,255,0.3);
+            letter-spacing: 5px;
+        }
+
+        .accept-button:active {
+            transform: scale(0.97);
+            background: linear-gradient(to bottom, #1d3f2e 0%, #132a1e 100%);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.7);
+        }
+
+        .decline-link {
+            position: absolute;
+            bottom: 15px;
+            right: 20px;
+            color: #606d65;
+            font-size: 11px;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: color 0.2s ease;
+            cursor: pointer;
+        }
+
+        .decline-link:hover {
+            color: #9aa8a1;
+        }
+
+        .info-icon {
+            display: inline-block;
+            width: 13px;
+            height: 13px;
+            border: 1px solid currentColor;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 11px;
+            font-size: 9px;
+            font-weight: bold;
+        }
+
+        .match-modal.accepted {
+            animation: successFlash 0.6s ease-out forwards;
+        }
+
+        @keyframes ambientPulse {
+            0% { opacity: 0.7; transform: scale(1); }
+            100% { opacity: 1; transform: scale(1.05); }
+        }
+
+        @keyframes successFlash {
+            0% {
+                border-color: #5cb885;
+                box-shadow: 0 0 50px rgba(92, 184, 133, 0.8);
+            }
+            100% {
+                border-color: #111414;
+                opacity: 0;
+                transform: scale(0.95);
+                pointer-events: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="background-glow"></div>
+
+    <div class="match-modal" id="matchModal">
+        <div class="status-title">Уважаемый Ефим Юрьевич</div>
+        <div class="mode-title">Приглашаем тебя быть свидетелем на нашей свадьбе</div>
+        
+        <button class="accept-button" id="acceptBtn">ACCEPT</button>
+        
+        <div class="decline-link" id="declineBtn">
+            <span class="info-icon">i</span> Decline Match
+        </div>
+    </div>
+
+    <script>
+        const acceptBtn = document.getElementById('acceptBtn');
+        const declineBtn = document.getElementById('declineBtn');
+        const matchModal = document.getElementById('matchModal');
+
+        // Создаем аудио-объекты со ссылками на оригинальные звуки Dota 2
+        const hoverSound = new Audio('https://giga.su/other/hover.mp3');
+        const acceptSound = new Audio('https://giga.su/other/match_ready.mp3');
+        
+        // Немного снизим громкость, чтобы не оглушить Ефима Юрьевича
+        hoverSound.volume = 0.4;
+        acceptSound.volume = 0.6;
+
+        // Звук при наведении на кнопку
+        acceptBtn.addEventListener('mouseenter', () => {
+            hoverSound.currentTime = 0; // Сброс в начало, чтобы звук срабатывал при каждом наведении быстро
+            hoverSound.play().catch(e => console.log("Браузер заблокировал звук до первого клика."));
+        });
+
+        // Клик по кнопке ACCEPT
+        acceptBtn.addEventListener('click', () => {
+            // Включаем легендарный звук принятия игры
+            acceptSound.play().catch(e => console.log("Ошибка воспроизведения звука."));
+            
+            matchModal.classList.add('accepted');
+            
+            setTimeout(() => {
+                alert('Ура! Выбор сделан. До встречи на свадьбе!');
+                matchModal.classList.remove('accepted');
+            }, 600);
+        });
+
+        // Клик по кнопке Decline
+        declineBtn.addEventListener('click', () => {
+            alert('Кнопка Decline заблокирована! Свидетели не могут отказаться 😉');
+        });
+    </script>
+</body>
+</html>
